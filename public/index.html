@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shiftlight — the handover log for people who keep the lights on</title>
+<meta name="description" content="A shared shift-handover log: handovers, wins, watch-outs and lessons, stored in Netlify Database and turned into a morning briefing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='34' fill='%23ffb454'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top"><span class="lamp" aria-hidden="true"></span>Shiftlight</a>
+  <nav>
+    <a href="#board">Board</a><a href="#patterns">Patterns</a><a href="#add">Add entry</a>
+  </nav>
+  <span id="modeBadge" class="mode-badge">Connecting…</span>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Work tools · Netlify Unwrapped Track 2</p>
+      <h1>The handover log for people who keep the lights on.</h1>
+      <p class="lede">Every shift ends with knowledge in someone's head. Shiftlight catches it —
+        handovers, wins, watch-outs and hard lessons — stores it in <strong>Netlify Database</strong>,
+        and hands the next shift a briefing instead of a blank page.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#add">Write today's entry</a>
+        <button class="btn ghost" id="copyBriefingTop" type="button">Copy morning briefing</button>
+      </div>
+      <ul class="stat-strip" aria-label="Board statistics">
+        <li><strong id="statTotal">–</strong><span>entries logged</span></li>
+        <li><strong id="statWeek">–</strong><span>this week</span></li>
+        <li><strong id="statVoices">–</strong><span>voices</span></li>
+        <li><strong id="statEnergy">–</strong><span>avg. energy / 5</span></li>
+      </ul>
+    </div>
+    <aside class="briefing card" aria-label="Morning briefing">
+      <div class="briefing-head"><span class="dot"></span><h2>Morning briefing</h2><span id="briefingDate"></span></div>
+      <div id="briefingBody" class="briefing-body">Loading the latest handovers…</div>
+      <button class="btn small" id="copyBriefing" type="button">Copy briefing</button>
+    </aside>
+  </section>
+
+  <section id="add" class="panel">
+    <div class="panel-head">
+      <h2>Add to the log</h2>
+      <p>No account, no password. Entries are public on this board — please don't post private or sensitive details.</p>
+    </div>
+    <form id="entryForm">
+      <div class="kind-row" role="radiogroup" aria-label="Entry type">
+        <label><input type="radio" name="kind" value="handover" checked><span>⇄ Handover</span></label>
+        <label><input type="radio" name="kind" value="win"><span>★ Win</span></label>
+        <label><input type="radio" name="kind" value="watch"><span>◉ Watch-out</span></label>
+        <label><input type="radio" name="kind" value="lesson"><span>✎ Lesson</span></label>
+      </div>
+      <label class="field">Title
+        <input name="title" maxlength="90" required placeholder="e.g. Feeder 3 stable, watch transformer B">
+      </label>
+      <label class="field">Detail <span class="hint">short lines, numbers first — the next shift reads this tired</span>
+        <textarea name="detail" maxlength="600" rows="3" placeholder="What happened, what to watch, what you already did…"></textarea>
+      </label>
+      <div class="form-grid">
+        <label class="field">Tag <input name="tag" maxlength="24" placeholder="grid"></label>
+        <label class="field">Your name / desk <input name="author" maxlength="32" placeholder="Anonymous"></label>
+        <label class="field">Energy at end of shift
+          <select name="energy">
+            <option value="5">5 — flying</option><option value="4">4 — good</option>
+            <option value="3" selected>3 — steady</option><option value="2">2 — drained</option>
+            <option value="1">1 — running on fumes</option>
+          </select>
+        </label>
+      </div>
+      <button class="btn primary" type="submit" id="submitBtn">Log it — save to Netlify Database</button>
+      <p id="formMsg" class="form-msg" role="status"></p>
+    </form>
+  </section>
+
+  <section id="board" class="panel">
+    <div class="panel-head row">
+      <div><h2>The board</h2><p>Newest first, shared by everyone who opens this page. Reload it, open it on your phone — it's the same log.</p></div>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Search entries…" aria-label="Search entries">
+        <select id="kindFilter" aria-label="Filter by type">
+          <option value="">All types</option><option value="handover">Handovers</option>
+          <option value="win">Wins</option><option value="watch">Watch-outs</option><option value="lesson">Lessons</option>
+        </select>
+      </div>
+    </div>
+    <div id="entries" class="entries"><p class="empty">Loading…</p></div>
+  </section>
+
+  <section id="patterns" class="panel">
+    <div class="panel-head">
+      <h2>Patterns in the log</h2>
+      <p>Computed live with SQL aggregates over the same table — what keeps coming up, and how the team is holding up.</p>
+    </div>
+    <div class="pattern-grid">
+      <div class="card"><h3>By type</h3><div id="byKind"></div></div>
+      <div class="card"><h3>Most-logged tags</h3><div id="byTag"></div></div>
+      <div class="card year-card">
+        <h3>Your year in shifts</h3>
+        <p id="yearLine">—</p>
+        <p class="hint">A work tool all year; a year-in-review every December, from the same rows.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel how">
+    <h2>How Netlify Database powers this</h2>
+    <div class="how-grid">
+      <div><strong>1 · One table, real persistence</strong><p>Entries live in managed Postgres via <code>@netlify/database</code>. The schema ships as a migration in <code>netlify/database/migrations/</code> and is applied by the deploy.</p></div>
+      <div><strong>2 · SQL does the thinking</strong><p>The board, filters, counts, average energy and tag rankings are <code>SELECT … GROUP BY</code> queries in a Netlify Function — not client-side decoration.</p></div>
+      <div><strong>3 · Ownership without accounts</strong><p>Your browser holds a random token; only its SHA-256 hash is stored, so you can delete your own entries and nobody else's.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Shiftlight · built for Netlify Unwrapped Track 2 (work tools) · free to use ·
+  Sample entries are labelled “sample”. Entries you post are public; don't include personal or sensitive information.</p>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

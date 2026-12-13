@@ -1,0 +1,14 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+# No build command: static front end in public/, one Function in
+# netlify/functions/, schema in netlify/database/migrations/.
+# The @netlify/database dependency in package.json is what makes
+# Netlify provision the database and apply migrations on deploy.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

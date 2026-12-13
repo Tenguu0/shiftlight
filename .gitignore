@@ -1,0 +1,5 @@
+node_modules/
+.netlify/
+scripts/.local-data.json
+preview/
+*.zip

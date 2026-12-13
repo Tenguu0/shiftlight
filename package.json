@@ -1,0 +1,1 @@
+{"dependencies":{"@netlify/database":"^2.0.4"},"description":"Shiftlight — the handover log for people who keep the lights on. Netlify Unwrapped Track 2 (work tools), powered by Netlify Database.","engines":{"node":">=20"},"name":"shiftlight","private":true,"scripts":{"dev":"node scripts/local-server.mjs","test":"node scripts/smoke-test.mjs"},"type":"module","version":"1.0.0"}
